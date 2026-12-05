@@ -221,7 +221,7 @@ export default function AuthScreen() {
     }
     setBusy('sending');
     try {
-      const receipt = await requestOtp(phoneInput);
+      await requestOtp(phoneInput);
       if (!mounted.current) {
         return;
       }
@@ -231,10 +231,6 @@ export default function AuthScreen() {
       if (advance) {
         goToStep('otp');
       }
-      Alert.alert(
-        'Demo mode',
-        `No SMS is sent in this build. Your verification code is ${receipt.demoCode}.`,
-      );
     } catch {
       if (mounted.current) {
         setBusy(null);
@@ -266,6 +262,7 @@ export default function AuthScreen() {
     } catch {
       if (mounted.current) {
         setBusy(null);
+        setOtp('');
         Alert.alert('Could not verify code', 'Check your connection and try again.');
       }
     }

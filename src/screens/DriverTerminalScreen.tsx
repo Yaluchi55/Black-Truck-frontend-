@@ -3,7 +3,6 @@ import {
   Alert,
   Animated,
   Easing,
-  LayoutChangeEvent,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -186,7 +185,6 @@ export default function DriverTerminalScreen() {
   const [earningsZmw, setEarningsZmw] = useState<number>(0);
   const [completedTrips, setCompletedTrips] = useState<number>(0);
   const requestIndex = useRef<number>(0);
-  const mapHeight = useRef<number>(0);
 
   useEffect(() => {
     if (!isOnline) {
@@ -250,22 +248,14 @@ export default function DriverTerminalScreen() {
   };
 
   const handleSignOut = () => {
-    const message =
-      activeTrip !== null
-        ? 'You have a trip in progress. Complete it before signing out.'
-        : 'You will go off duty and return to the sign in screen.';
     if (activeTrip !== null) {
-      Alert.alert('Trip in progress', message);
+      Alert.alert('Trip in progress', 'Complete it before signing out.');
       return;
     }
-    Alert.alert('Sign out', message, [
+    Alert.alert('Sign out', 'You will go off duty and return to the sign in screen.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: logout },
     ]);
-  };
-
-  const handleMapLayout = (event: LayoutChangeEvent) => {
-    mapHeight.current = event.nativeEvent.layout.height;
   };
 
   const pickupFocus = activeTrip ?? request;
@@ -317,7 +307,7 @@ export default function DriverTerminalScreen() {
           />
         </View>
 
-        <View style={styles.mapFrame} onLayout={handleMapLayout}>
+        <View style={styles.mapFrame}>
           <DutyMap
             online={isOnline}
             hasPickup={pickupFocus !== null}

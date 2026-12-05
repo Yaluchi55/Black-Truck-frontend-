@@ -3,7 +3,6 @@ export const USER = {
   firstName: 'Chanda',
   tier: 'Gold Corporate',
   email: 'chanda.mwansa@mwansaholdings.co.zm',
-  phone: '0971234567',
   avatarUri: 'https://i.pravatar.cc/240?img=12',
 } as const;
 
