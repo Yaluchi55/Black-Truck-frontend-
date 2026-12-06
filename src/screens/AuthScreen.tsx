@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
+import { describeError } from '../services/api';
 import {
   OTP_LENGTH,
   OTP_RESEND_SECONDS,
@@ -45,7 +46,7 @@ interface RoleOption {
 const ROLE_OPTIONS: RoleOption[] = [
   {
     role: 'RIDER',
-    label: 'I AM A RIDER',
+    label: 'I AM AN EXECUTIVE',
     description: 'Book a private chauffeur by the hour',
     icon: 'person-outline',
   },
@@ -231,10 +232,10 @@ export default function AuthScreen() {
       if (advance) {
         goToStep('otp');
       }
-    } catch {
+    } catch (error) {
       if (mounted.current) {
         setBusy(null);
-        Alert.alert('Could not send code', 'Check your connection and try again.');
+        Alert.alert('Could not send code', describeError(error));
       }
     }
   };
@@ -259,11 +260,11 @@ export default function AuthScreen() {
       Alert.alert('Incorrect code', 'That code did not match. Check the digits and try again.', [
         { text: 'OK', onPress: () => otpRef.current?.focus() },
       ]);
-    } catch {
+    } catch (error) {
       if (mounted.current) {
         setBusy(null);
         setOtp('');
-        Alert.alert('Could not verify code', 'Check your connection and try again.');
+        Alert.alert('Could not verify code', describeError(error));
       }
     }
   };
@@ -316,7 +317,7 @@ export default function AuthScreen() {
     <View>
       <Text style={styles.stepTitle}>Your mobile number</Text>
       <Text style={styles.stepSubtitle}>
-        {`We will text a 6-digit code to verify your ${role === 'CHAUFFEUR' ? 'chauffeur' : 'rider'} account.`}
+        {`We will text a 6-digit code to verify your ${role === 'CHAUFFEUR' ? 'chauffeur' : 'executive'} account.`}
       </Text>
 
       <View style={[styles.phoneRow, numberLooksInvalid && styles.phoneRowInvalid]}>
