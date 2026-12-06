@@ -15,6 +15,13 @@ const readServerMessage = async (response: Response): Promise<string | null> => 
     const data: unknown = await response.json();
     if (data !== null && typeof data === 'object') {
       const record = data as Record<string, unknown>;
+      const nested = record.error;
+      if (nested !== null && typeof nested === 'object') {
+        const nestedMessage = (nested as Record<string, unknown>).message;
+        if (typeof nestedMessage === 'string' && nestedMessage.length > 0) {
+          return nestedMessage;
+        }
+      }
       const candidate = record.message ?? record.error;
       if (typeof candidate === 'string' && candidate.length > 0) {
         return candidate;
@@ -68,7 +75,8 @@ export async function apiPost<TResponse>(
       const serverMessage = await readServerMessage(response);
       throw new ApiError(serverMessage ?? `Request failed with status ${response.status}`, response.status);
     }
-    return (await response.json()) as TResponse;
+    const text = await response.text();
+    return (text.length > 0 ? JSON.parse(text) : {}) as TResponse;
   } finally {
     clearTimeout(timeout);
   }

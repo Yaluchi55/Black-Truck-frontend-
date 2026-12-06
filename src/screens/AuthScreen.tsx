@@ -220,9 +220,13 @@ export default function AuthScreen() {
       );
       return;
     }
+    if (role === null) {
+      goToStep('role');
+      return;
+    }
     setBusy('sending');
     try {
-      await requestOtp(phoneInput);
+      await requestOtp(phoneInput, role);
       if (!mounted.current) {
         return;
       }
@@ -247,7 +251,7 @@ export default function AuthScreen() {
     }
     setBusy('verifying');
     try {
-      const valid = await verifyOtp(phoneInput, code);
+      const valid = await verifyOtp(phoneInput, role, code);
       if (!mounted.current) {
         return;
       }

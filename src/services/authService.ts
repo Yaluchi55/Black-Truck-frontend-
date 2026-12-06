@@ -1,24 +1,38 @@
+import { UserRole } from '../types';
 import { isValidZambianMobile, toE164 } from '../utils/phone';
-import { apiPost } from './api';
+import { ApiError, apiPost } from './api';
 
 export const OTP_LENGTH = 6;
 export const OTP_RESEND_SECONDS = 30;
 
-interface VerifyOtpResponse {
-  verified: boolean;
-}
+const REJECTED_CODE_STATUSES: number[] = [400, 401, 403, 422];
 
-export async function requestOtp(phoneInput: string): Promise<void> {
+export async function requestOtp(phoneInput: string, role: UserRole): Promise<void> {
   if (!isValidZambianMobile(phoneInput)) {
     throw new Error('Invalid Zambian mobile number');
   }
-  await apiPost<unknown>('/auth/request-otp', { phone: toE164(phoneInput) });
+  await apiPost<unknown>('/api/auth/otp/request', {
+    phone: toE164(phoneInput),
+    role,
+  });
 }
 
-export async function verifyOtp(phoneInput: string, code: string): Promise<boolean> {
-  const result = await apiPost<VerifyOtpResponse>('/auth/verify-otp', {
-    phone: toE164(phoneInput),
-    code,
-  });
-  return result.verified === true;
+export async function verifyOtp(
+  phoneInput: string,
+  role: UserRole,
+  code: string,
+): Promise<boolean> {
+  try {
+    await apiPost<unknown>('/api/auth/otp/verify', {
+      phone: toE164(phoneInput),
+      role,
+      code,
+    });
+    return true;
+  } catch (error) {
+    if (error instanceof ApiError && REJECTED_CODE_STATUSES.includes(error.status)) {
+      return false;
+    }
+    throw error;
+  }
 }
